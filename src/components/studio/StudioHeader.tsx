@@ -1,0 +1,164 @@
+"use client";
+
+import {
+  Maximize2,
+  Minimize2,
+  RotateCcw,
+  MonitorPlay,
+  FileSearch,
+  Sliders,
+  GitGraph,
+  ShieldCheck,
+  Menu,
+  Play,
+} from "lucide-react";
+import { StudioTab } from "./StudioSidebar";
+import { sound } from "@/lib/sound";
+
+interface StudioHeaderProps {
+  activeTab: StudioTab;
+  onSelectTab: (tab: StudioTab) => void;
+  isPresentationMode: boolean;
+  onTogglePresentationMode: () => void;
+  onResetDemo: () => void;
+  onStartPresenterTour?: () => void;
+  isMobileSidebarOpen?: boolean;
+  onToggleMobileSidebar?: () => void;
+}
+
+export function StudioHeader({
+  activeTab,
+  onSelectTab,
+  isPresentationMode,
+  onTogglePresentationMode,
+  onResetDemo,
+  onStartPresenterTour,
+  isMobileSidebarOpen = false,
+  onToggleMobileSidebar,
+}: StudioHeaderProps) {
+  const presentationJumps: { id: StudioTab; label: string; icon: any }[] = [
+    { id: "document-intelligence", label: "1. Ingestion", icon: FileSearch },
+    { id: "style-intelligence", label: "2. Style", icon: Sliders },
+    { id: "knowledge-graph", label: "3. Graph", icon: GitGraph },
+    { id: "continuity", label: "4. Continuity", icon: ShieldCheck },
+  ];
+
+  return (
+    <header className="h-16 px-4 sm:px-6 border-b border-brand-border/60 bg-brand-charcoal/80 backdrop-blur-xl flex items-center justify-between gap-3 select-none z-20">
+      {/* Left: Mobile & Tablet Menu + Breadcrumbs */}
+      <div className="flex items-center gap-3 min-w-0">
+        {onToggleMobileSidebar && (
+          <button
+            type="button"
+            onClick={() => {
+              sound.tick();
+              onToggleMobileSidebar();
+            }}
+            className="lg:hidden min-h-[44px] min-w-[44px] inline-flex items-center justify-center p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition-colors flex-shrink-0"
+            aria-label="Toggle Navigation"
+            aria-expanded={isMobileSidebarOpen}
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+        )}
+
+        <div className="flex items-center gap-2 text-xs font-mono min-w-0">
+          <span className="text-slate-400 hidden sm:inline whitespace-nowrap">The Glass Meridian</span>
+          <span className="text-slate-400 hidden sm:inline">/</span>
+          <span className="text-white font-medium capitalize truncate max-w-[140px] sm:max-w-none">
+            {activeTab.replace("-", " ")}
+          </span>
+        </div>
+
+        {isPresentationMode && (
+          <span className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-brand-violet text-white text-[10px] font-mono font-bold tracking-wider uppercase animate-pulse">
+            <MonitorPlay className="w-3 h-3" />
+            Presentation Mode Active
+          </span>
+        )}
+      </div>
+
+      {/* Center: Presentation Showcase Shortcuts */}
+      <div className="hidden xl:flex items-center gap-1 glass-pill px-2 py-1 rounded-full border border-white/5 flex-shrink-0">
+        <span className="text-[10px] font-mono uppercase text-slate-400 px-2 whitespace-nowrap">Showcase:</span>
+        {presentationJumps.map((jump) => {
+          const Icon = jump.icon;
+          const isActive = activeTab === jump.id;
+          return (
+            <button
+              key={jump.id}
+              onClick={() => {
+                sound.tick();
+                onSelectTab(jump.id);
+              }}
+              className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-mono transition-colors whitespace-nowrap ${
+                isActive
+                  ? "bg-brand-violet text-white font-semibold shadow-sm"
+                  : "text-slate-400 hover:text-white hover:bg-white/5"
+              }`}
+            >
+              <Icon className="w-3 h-3" />
+              <span>{jump.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Right Controls */}
+      <div className="flex items-center gap-2 flex-shrink-0">
+        {/* Product Feature Tour Launch Button */}
+        {onStartPresenterTour && (
+          <button
+            type="button"
+            onClick={() => {
+              sound.pulse();
+              onStartPresenterTour();
+            }}
+            aria-label="Guided Tour"
+            className="min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-violet/20 hover:bg-brand-violet text-brand-lavender hover:text-white border border-brand-violet/30 text-xs font-mono font-medium transition-all whitespace-nowrap"
+            title="Launch 4-Step Product Feature Tour"
+          >
+            <Play className="w-3 h-3 text-brand-champagne fill-brand-champagne flex-shrink-0" />
+            <span className="hidden sm:inline">Guided Tour</span>
+          </button>
+        )}
+
+        {/* Reset Demonstration */}
+        <button
+          type="button"
+          onClick={() => {
+            sound.tick();
+            onResetDemo();
+          }}
+          aria-label="Reset demo"
+          title="Reset demonstration state"
+          className="min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-mono text-slate-400 hover:text-white hover:bg-white/5 border border-transparent hover:border-brand-border transition-all whitespace-nowrap"
+        >
+          <RotateCcw className="w-3.5 h-3.5 flex-shrink-0" />
+          <span className="hidden sm:inline">Reset</span>
+        </button>
+
+        {/* Presentation Mode Toggle */}
+        <button
+          type="button"
+          onClick={() => {
+            sound.tick();
+            onTogglePresentationMode();
+          }}
+          aria-label={isPresentationMode ? "Exit Presentation Mode" : "Enter Presentation Mode"}
+          title={isPresentationMode ? "Exit Presentation Mode" : "Enter Large-Screen Presentation Mode"}
+          className={`min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono transition-all whitespace-nowrap ${
+            isPresentationMode
+              ? "bg-brand-violet text-white shadow-lg shadow-brand-violet/25 font-semibold"
+              : "text-slate-300 hover:text-white hover:bg-white/5 border border-brand-border"
+          }`}
+        >
+          {isPresentationMode ? <Minimize2 className="w-3.5 h-3.5 flex-shrink-0" /> : <Maximize2 className="w-3.5 h-3.5 flex-shrink-0" />}
+          <span className="hidden md:inline">
+            {isPresentationMode ? "Exit" : "Present"}
+          </span>
+        </button>
+      </div>
+    </header>
+  );
+}
